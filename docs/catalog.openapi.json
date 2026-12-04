@@ -1,0 +1,2013 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "RNC catalog candidate API",
+    "version": "0.2.0-model",
+    "description": "Confirmed variants, public published browsing and initial INR. Domain/application foundation is implemented; HTTP/security/persistence routes are not active. See CATALOG.md. Keycloak changes are not approved/applied."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:9090",
+      "description": "Proposed local gateway; these routes are not active."
+    }
+  ],
+  "x-design-status": "model-confirmed-http-not-implemented",
+  "x-variants": "enabled: per-variant SKU/options/price/active flag",
+  "x-store-currency": "INR",
+  "paths": {
+    "/api/catalog/products": {
+      "get": {
+        "operationId": "listPublishedProducts",
+        "summary": "Page published products",
+        "tags": [
+          "Catalog"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Page published products",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishedProductPageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body/query/path value; VALIDATION_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid bearer token or required audience.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Bearer challenge."
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated caller lacks the required permission."
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/Size"
+          },
+          {
+            "$ref": "#/components/parameters/Query"
+          },
+          {
+            "$ref": "#/components/parameters/Category"
+          },
+          {
+            "$ref": "#/components/parameters/Sort"
+          }
+        ],
+        "description": "Confirmed public reads: only published products and active variant data. A provided bearer token is still validated."
+      }
+    },
+    "/api/catalog/products/{id}": {
+      "get": {
+        "operationId": "getPublishedProduct",
+        "summary": "Get a published product",
+        "tags": [
+          "Catalog"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Get a published product",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishedProductResponse"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Opaque strong entity version; reuse as If-Match.",
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body/query/path value; VALIDATION_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid bearer token or required audience.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Bearer challenge."
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated caller lacks the required permission."
+          },
+          "404": {
+            "description": "Unknown entity, or unpublished product on shopper reads.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "description": "Confirmed public reads: only published products and active variant data. A provided bearer token is still validated."
+      }
+    },
+    "/api/catalog/categories": {
+      "get": {
+        "operationId": "listCategories",
+        "summary": "Page categories",
+        "tags": [
+          "Catalog"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Page categories",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryPageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body/query/path value; VALIDATION_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid bearer token or required audience.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Bearer challenge."
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated caller lacks the required permission."
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/Size"
+          }
+        ],
+        "description": "Confirmed public reads: only published products and active variant data. A provided bearer token is still validated."
+      }
+    },
+    "/api/admin/catalog/products": {
+      "get": {
+        "operationId": "listStaffProducts",
+        "summary": "Page staff products, including draft and archived",
+        "tags": [
+          "Catalog administration"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Page staff products, including draft and archived",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductPageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body/query/path value; VALIDATION_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid bearer token or required audience.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Bearer challenge."
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated caller lacks the required permission."
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/Size"
+          },
+          {
+            "$ref": "#/components/parameters/Query"
+          },
+          {
+            "$ref": "#/components/parameters/Category"
+          },
+          {
+            "$ref": "#/components/parameters/Sort"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Status"
+            }
+          },
+          {
+            "name": "sku",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Z0-9][A-Z0-9._-]{0,63}$",
+              "description": "Canonical uppercase SKU, globally unique and immutable after creation.",
+              "maxLength": 64
+            },
+            "description": "Exact canonical SKU; useful after an ambiguous create result."
+          }
+        ],
+        "x-required-audience": "catalog-service",
+        "x-required-resource-role": {
+          "client": "catalog-service",
+          "role": "catalog-write"
+        },
+        "x-approved-caller": "commerce"
+      },
+      "post": {
+        "operationId": "createDraftProduct",
+        "summary": "Create a draft product",
+        "tags": [
+          "Catalog administration"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Create a draft product",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductResponse"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "description": "Admin detail path of the created entity.",
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "ETag": {
+                "description": "Opaque strong entity version; reuse as If-Match.",
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body/query/path value; VALIDATION_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid bearer token or required audience.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Bearer challenge."
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated caller lacks the required permission."
+          },
+          "409": {
+            "description": "Unique SKU or normalized category-name conflict.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductCreate"
+              }
+            }
+          }
+        },
+        "x-required-audience": "catalog-service",
+        "x-required-resource-role": {
+          "client": "catalog-service",
+          "role": "catalog-write"
+        },
+        "x-approved-caller": "commerce"
+      }
+    },
+    "/api/admin/catalog/products/{id}": {
+      "get": {
+        "operationId": "getStaffProduct",
+        "summary": "Get staff product detail and version",
+        "tags": [
+          "Catalog administration"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Get staff product detail and version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductResponse"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Opaque strong entity version; reuse as If-Match.",
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body/query/path value; VALIDATION_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid bearer token or required audience.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Bearer challenge."
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated caller lacks the required permission."
+          },
+          "404": {
+            "description": "Unknown entity, or unpublished product on shopper reads.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "x-required-audience": "catalog-service",
+        "x-required-resource-role": {
+          "client": "catalog-service",
+          "role": "catalog-write"
+        },
+        "x-approved-caller": "commerce"
+      },
+      "put": {
+        "operationId": "replaceProduct",
+        "summary": "Replace product fields/variants while retaining existing SKU/options identities and status",
+        "tags": [
+          "Catalog administration"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Replace mutable product fields without changing SKU/status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductResponse"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Opaque strong entity version; reuse as If-Match.",
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body/query/path value; VALIDATION_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid bearer token or required audience.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Bearer challenge."
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated caller lacks the required permission."
+          },
+          "404": {
+            "description": "Unknown entity, or unpublished product on shopper reads.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Unique SKU or normalized category-name conflict.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Stale If-Match version; STALE_VERSION.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Missing If-Match; PRECONDITION_REQUIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductReplace"
+              }
+            }
+          }
+        },
+        "x-required-audience": "catalog-service",
+        "x-required-resource-role": {
+          "client": "catalog-service",
+          "role": "catalog-write"
+        },
+        "x-approved-caller": "commerce"
+      }
+    },
+    "/api/admin/catalog/products/{id}/status": {
+      "put": {
+        "operationId": "changeProductStatus",
+        "summary": "Change product status with optimistic concurrency",
+        "tags": [
+          "Catalog administration"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Change product status with optimistic concurrency",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductResponse"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Opaque strong entity version; reuse as If-Match.",
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body/query/path value; VALIDATION_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid bearer token or required audience.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Bearer challenge."
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated caller lacks the required permission."
+          },
+          "404": {
+            "description": "Unknown entity, or unpublished product on shopper reads.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Stale If-Match version; STALE_VERSION.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Missing If-Match; PRECONDITION_REQUIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Invalid lifecycle transition; INVALID_STATUS_CHANGE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusChange"
+              }
+            }
+          }
+        },
+        "x-required-audience": "catalog-service",
+        "x-required-resource-role": {
+          "client": "catalog-service",
+          "role": "catalog-write"
+        },
+        "x-approved-caller": "commerce"
+      }
+    },
+    "/api/admin/catalog/categories": {
+      "get": {
+        "operationId": "listStaffCategories",
+        "summary": "Page staff categories",
+        "tags": [
+          "Catalog administration"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Page staff categories",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryPageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body/query/path value; VALIDATION_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid bearer token or required audience.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Bearer challenge."
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated caller lacks the required permission."
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/Size"
+          }
+        ],
+        "x-required-audience": "catalog-service",
+        "x-required-resource-role": {
+          "client": "catalog-service",
+          "role": "catalog-write"
+        },
+        "x-approved-caller": "commerce"
+      },
+      "post": {
+        "operationId": "createCategory",
+        "summary": "Create a category",
+        "tags": [
+          "Catalog administration"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Create a category",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryResponse"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "description": "Admin detail path of the created entity.",
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "ETag": {
+                "description": "Opaque strong entity version; reuse as If-Match.",
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body/query/path value; VALIDATION_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid bearer token or required audience.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Bearer challenge."
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated caller lacks the required permission."
+          },
+          "409": {
+            "description": "Unique SKU or normalized category-name conflict.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryWrite"
+              }
+            }
+          }
+        },
+        "x-required-audience": "catalog-service",
+        "x-required-resource-role": {
+          "client": "catalog-service",
+          "role": "catalog-write"
+        },
+        "x-approved-caller": "commerce"
+      }
+    },
+    "/api/admin/catalog/categories/{id}": {
+      "put": {
+        "operationId": "replaceCategory",
+        "summary": "Replace category fields with optimistic concurrency",
+        "tags": [
+          "Catalog administration"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Replace category fields with optimistic concurrency",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryResponse"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Opaque strong entity version; reuse as If-Match.",
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body/query/path value; VALIDATION_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid bearer token or required audience.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Bearer challenge."
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated caller lacks the required permission."
+          },
+          "404": {
+            "description": "Unknown entity, or unpublished product on shopper reads.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Unique SKU or normalized category-name conflict.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Stale If-Match version; STALE_VERSION.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Missing If-Match; PRECONDITION_REQUIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryWrite"
+              }
+            }
+          }
+        },
+        "x-required-audience": "catalog-service",
+        "x-required-resource-role": {
+          "client": "catalog-service",
+          "role": "catalog-write"
+        },
+        "x-approved-caller": "commerce"
+      },
+      "get": {
+        "operationId": "getStaffCategory",
+        "summary": "Get staff category detail and version",
+        "tags": [
+          "Catalog administration"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Get staff category detail and version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryResponse"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Opaque strong entity version; reuse as If-Match.",
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body/query/path value; VALIDATION_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid bearer token or required audience.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Bearer challenge."
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated caller lacks the required permission."
+          },
+          "404": {
+            "description": "Unknown entity, or unpublished product on shopper reads.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "x-required-audience": "catalog-service",
+        "x-required-resource-role": {
+          "client": "catalog-service",
+          "role": "catalog-write"
+        },
+        "x-approved-caller": "commerce"
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Id": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[1-9][0-9]{0,18}$",
+        "description": "Opaque positive BIGINT serialized as a string; numeric range also validated by the server.",
+        "examples": [
+          "42"
+        ],
+        "maxLength": 19
+      },
+      "Status": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "PUBLISHED",
+          "ARCHIVED"
+        ]
+      },
+      "Price": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?:[1-9][0-9]{0,14}(?:\\.[0-9]{1,2})?|0\\.(?=[0-9]{0,1}[1-9])[0-9]{1,2})$",
+            "description": "Positive INR decimal string, at most 15 integral digits and two fractional digits; no rounding or floating-point input.",
+            "examples": [
+              "1499.00"
+            ],
+            "maxLength": 18
+          },
+          "currency": {
+            "type": "string",
+            "const": "INR",
+            "description": "Initial selling currency. Location-based conversion/market pricing is not implemented."
+          }
+        },
+        "required": [
+          "amount",
+          "currency"
+        ]
+      },
+      "Image": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "format": "uri",
+            "pattern": "^https://[^\\s]+$",
+            "description": "Stable HTTPS metadata only; no server fetch. Reject userinfo, query and fragment (no persisted signed/provider-secret URLs).",
+            "maxLength": 2048
+          },
+          "alt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "required": [
+          "url",
+          "alt"
+        ]
+      },
+      "ProductCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "description": {
+            "type": "string",
+            "minLength": 0,
+            "default": "",
+            "maxLength": 5000
+          },
+          "categoryId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "image": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Image"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "variants": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/VariantWrite"
+            },
+            "description": "Unique SKUs/options; same option axes and currency on all variants. Retain old SKUs when replacing."
+          }
+        },
+        "required": [
+          "name",
+          "categoryId",
+          "variants"
+        ]
+      },
+      "ProductReplace": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "description": {
+            "type": "string",
+            "minLength": 0,
+            "default": "",
+            "maxLength": 5000
+          },
+          "categoryId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "image": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Image"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "variants": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/VariantWrite"
+            },
+            "description": "Unique SKUs/options; same option axes and currency on all variants. Retain old SKUs when replacing."
+          }
+        },
+        "required": [
+          "name",
+          "categoryId",
+          "variants"
+        ]
+      },
+      "StatusChange": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "Product": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "description": {
+            "type": "string",
+            "minLength": 0,
+            "default": "",
+            "maxLength": 5000
+          },
+          "categoryId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "image": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Image"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          },
+          "createdAt": {
+            "type": "string",
+            "minLength": 0,
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "minLength": 0,
+            "format": "date-time",
+            "readOnly": true
+          },
+          "variants": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/Variant"
+            },
+            "description": "Unique SKUs/options; same option axes and currency on all variants. Retain old SKUs when replacing."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "categoryId",
+          "status",
+          "createdAt",
+          "updatedAt",
+          "variants"
+        ]
+      },
+      "CategoryWrite": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "minLength": 0,
+            "default": "",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "Category": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "minLength": 0,
+            "default": "",
+            "maxLength": 1000
+          },
+          "createdAt": {
+            "type": "string",
+            "minLength": 0,
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "minLength": 0,
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "ProductPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/Product"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "size",
+          "totalElements"
+        ]
+      },
+      "CategoryPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/Category"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "size",
+          "totalElements"
+        ]
+      },
+      "ProductResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "success": {
+            "const": true
+          },
+          "service": {
+            "const": "catalog-service"
+          },
+          "timestamp": {
+            "type": "string",
+            "minLength": 0,
+            "format": "date-time"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "data": {
+            "$ref": "#/components/schemas/Product"
+          }
+        },
+        "required": [
+          "success",
+          "service",
+          "timestamp",
+          "message",
+          "data"
+        ]
+      },
+      "CategoryResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "success": {
+            "const": true
+          },
+          "service": {
+            "const": "catalog-service"
+          },
+          "timestamp": {
+            "type": "string",
+            "minLength": 0,
+            "format": "date-time"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "data": {
+            "$ref": "#/components/schemas/Category"
+          }
+        },
+        "required": [
+          "success",
+          "service",
+          "timestamp",
+          "message",
+          "data"
+        ]
+      },
+      "ProductPageResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "success": {
+            "const": true
+          },
+          "service": {
+            "const": "catalog-service"
+          },
+          "timestamp": {
+            "type": "string",
+            "minLength": 0,
+            "format": "date-time"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "data": {
+            "$ref": "#/components/schemas/ProductPage"
+          }
+        },
+        "required": [
+          "success",
+          "service",
+          "timestamp",
+          "message",
+          "data"
+        ]
+      },
+      "CategoryPageResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "success": {
+            "const": true
+          },
+          "service": {
+            "const": "catalog-service"
+          },
+          "timestamp": {
+            "type": "string",
+            "minLength": 0,
+            "format": "date-time"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "data": {
+            "$ref": "#/components/schemas/CategoryPage"
+          }
+        },
+        "required": [
+          "success",
+          "service",
+          "timestamp",
+          "message",
+          "data"
+        ]
+      },
+      "FieldError": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "field",
+          "message"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "success": {
+            "const": false
+          },
+          "service": {
+            "const": "catalog-service"
+          },
+          "timestamp": {
+            "type": "string",
+            "minLength": 0,
+            "format": "date-time"
+          },
+          "status": {
+            "type": "integer",
+            "minimum": 400,
+            "maximum": 599
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "errorCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            }
+          }
+        },
+        "required": [
+          "success",
+          "service",
+          "timestamp",
+          "status",
+          "message",
+          "errorCode",
+          "path",
+          "fieldErrors"
+        ]
+      },
+      "Variant": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sku": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{0,63}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "options": {
+            "type": "object",
+            "maxProperties": 5,
+            "propertyNames": {
+              "pattern": "^[a-z][a-z0-9-]{0,31}$"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "description": "Same axes on all variants; case-normalized combinations must be unique. Empty options only for a single base variant."
+          },
+          "price": {
+            "$ref": "#/components/schemas/Price"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sku",
+          "name",
+          "options",
+          "price",
+          "active"
+        ]
+      },
+      "VariantWrite": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sku": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^ *[A-Za-z0-9][A-Za-z0-9._-]* *$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "options": {
+            "type": "object",
+            "maxProperties": 5,
+            "propertyNames": {
+              "pattern": "^[a-z][a-z0-9-]{0,31}$"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "description": "Same axes on all variants; case-normalized combinations must be unique. Empty options only for a single base variant."
+          },
+          "price": {
+            "$ref": "#/components/schemas/Price"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sku",
+          "name",
+          "options",
+          "price",
+          "active"
+        ],
+        "description": "A separately priced/SKU-identified variant. Existing SKU/options identities cannot be removed or reassigned; deactivate obsolete variants."
+      },
+      "PublishedVariant": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sku": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{0,63}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "options": {
+            "type": "object",
+            "maxProperties": 5,
+            "propertyNames": {
+              "pattern": "^[a-z][a-z0-9-]{0,31}$"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "description": "Same axes on all variants; case-normalized combinations must be unique. Empty options only for a single base variant."
+          },
+          "price": {
+            "$ref": "#/components/schemas/Price"
+          },
+          "active": {
+            "const": true
+          }
+        },
+        "required": [
+          "sku",
+          "name",
+          "options",
+          "price",
+          "active"
+        ]
+      },
+      "PublishedProduct": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "description": {
+            "type": "string",
+            "minLength": 0,
+            "default": "",
+            "maxLength": 5000
+          },
+          "categoryId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "image": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Image"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "createdAt": {
+            "type": "string",
+            "minLength": 0,
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "minLength": 0,
+            "format": "date-time",
+            "readOnly": true
+          },
+          "variants": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/PublishedVariant"
+            },
+            "description": "Unique SKUs/options; same option axes and currency on all variants. Retain old SKUs when replacing."
+          },
+          "priceFrom": {
+            "$ref": "#/components/schemas/Price"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "categoryId",
+          "createdAt",
+          "updatedAt",
+          "variants",
+          "priceFrom"
+        ],
+        "description": "Published product with active variants only. priceFrom is the lowest active INR price. Stock/availability is deliberately absent."
+      },
+      "PublishedProductPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/PublishedProduct"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "size",
+          "totalElements"
+        ]
+      },
+      "PublishedProductResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "success": {
+            "const": true
+          },
+          "service": {
+            "const": "catalog-service"
+          },
+          "timestamp": {
+            "type": "string",
+            "minLength": 0,
+            "format": "date-time"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "data": {
+            "$ref": "#/components/schemas/PublishedProduct"
+          }
+        },
+        "required": [
+          "success",
+          "service",
+          "timestamp",
+          "message",
+          "data"
+        ]
+      },
+      "PublishedProductPageResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "success": {
+            "const": true
+          },
+          "service": {
+            "const": "catalog-service"
+          },
+          "timestamp": {
+            "type": "string",
+            "minLength": 0,
+            "format": "date-time"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "data": {
+            "$ref": "#/components/schemas/PublishedProductPage"
+          }
+        },
+        "required": [
+          "success",
+          "service",
+          "timestamp",
+          "message",
+          "data"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Proposed catalog audience and catalog-write resource role for the approved commerce caller. No Keycloak mapping is activated."
+      }
+    },
+    "parameters": {
+      "Id": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Id"
+        }
+      },
+      "IfMatch": {
+        "name": "If-Match",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        },
+        "example": "\"product-42-v3\"",
+        "description": "Exact strong ETag from admin GET. Missing -> 428; stale -> 412."
+      },
+      "Page": {
+        "name": "page",
+        "in": "query",
+        "schema": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        }
+      },
+      "Size": {
+        "name": "size",
+        "in": "query",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20
+        }
+      },
+      "Query": {
+        "name": "q",
+        "in": "query",
+        "schema": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "description": "At most 10 whitespace-delimited terms, all matched case-insensitively; literal LIKE characters escaped."
+      },
+      "Category": {
+        "name": "categoryId",
+        "in": "query",
+        "schema": {
+          "$ref": "#/components/schemas/Id"
+        }
+      },
+      "Sort": {
+        "name": "sort",
+        "in": "query",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "name-asc",
+            "name-desc",
+            "price-asc",
+            "price-desc"
+          ],
+          "default": "name-asc"
+        },
+        "description": "ID ascending is always appended as a tie-breaker."
+      }
+    }
+  }
+}

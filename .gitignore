@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+.mvn/settings.local.xml
+settings.xml
+*.log
+target/
+.cache/
+.idea/
+*.iml
