@@ -5,7 +5,11 @@ public class CatalogConflictException extends RuntimeException {
     private final Kind kind;
 
     public CatalogConflictException(Kind kind) {
-        super("Catalog uniqueness conflict");
+        this(kind, null);
+    }
+
+    public CatalogConflictException(Kind kind, Throwable cause) {
+        super("Catalog uniqueness conflict", cause);
         this.kind = kind;
     }
 

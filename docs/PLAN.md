@@ -1,12 +1,12 @@
 # Catalog plan
 
-Last updated: 2026-12-04 (Asia/Kolkata)
+Last updated: 2026-12-05 (Asia/Kolkata)
 
 | Work | Status | Evidence / next action |
 |---|---|---|
 | Variants/public browsing/INR decision | Confirmed by user | Each variant has its own SKU/options/price. Future location-based currency needs an explicit market/pricing policy. |
 | Domain/application foundation | Implemented and locally verified | Final isolated Maven verify passed 40 tests with zero skips: 26 domain, 13 use-case, 1 JDK-only architecture compile. No database/HTTP/runtime claims. |
-| PostgreSQL adapter and catalog_db | Planned | Next slice: service-owned data, global SKU/category uniqueness, optimistic version checks and real database race/rollback tests. |
+| PostgreSQL adapter and catalog_db | Implemented and verified for this slice | Final isolated verify passed 56 tests, zero skips, including 16 real adapter cases. catalog_db and restricted role provisioned; repeat/check, wrong-password rejection and profile-access denial verified. Application tables/bootstrap remain next-runtime work. |
 | REST/security/gateway | Planned | Public published/active-variant projection; admin permission/audience at both layers. Keycloak changes require approval; no current routes. |
 | Docker/source reload | Planned | Add with runnable application; preserve backend Compose/data identity. |
 | Public source repository | Published and verified | Public RaabadiNCode/catalog-service main matched local source HEAD after the initial push; origin/main tracking configured. No packages/images or CI/CD published. |
@@ -20,3 +20,9 @@ C-01 is not complete from foundation tests alone. Actual database, HTTP/security
 2026-12-04 source publication: Public RaabadiNCode/catalog-service was created/verified through GitHub API using an existing noninteractive credential without printing it. Source commit/push verification is pending. Optional host reactor validate initially failed because the com.rnc:parent cache artifact was missing; installing the local parent POM is the documented prerequisite, not a source fallback or remote artifact publication. Isolated container verify still passed all 40 tests.
 
 2026-12-04 publication verified: Public GitHub metadata confirmed RaabadiNCode/catalog-service with default main; git ls-remote main matched initial foundation commit 207dd695a69a and the working tree was clean. Used the authenticated account's GitHub noreply metadata, without printing credentials. Host parent POM install passed, followed by offline optional seven-project reactor validate. No full reactor tests claimed; standalone foundation verify passed 40 tests. The next implementation is PostgreSQL persistence/catalog_db setup with real uniqueness/stale-write/rollback tests, then REST/security/gateway and Docker/source reload. Keycloak changes remain approval-gated.
+
+2026-12-05 C-01 persistence: Added JPA product/category/variant/option models, global SKU and normalized category-name constraints, explicit database version compare-and-set, aggregate snapshot hydration and bounded search/paging/sorting. Outer transaction templates retain plain inner layers and caller rollback; standalone reads use repeatable-read, writes use read-committed with bounded timeouts. Real disposable-database tests are running. First harness attempt failed on Windows CRLF shell input and removed its temporary database; no adapter success claimed yet. catalog_db/service credentials and HTTP/security/runtime remain pending.
+
+2026-12-05 first persistence verification: isolated Maven verify passed 54 tests, zero failures/errors/skips. Fourteen real PostgreSQL/JPA tests proved SKU/category race outcomes, database version CAS, parent/child rollback, ownership retention, active-only public search and escaped literal LIKE/paging/sorts. Temporary database removed. Added explicit snapshot and blocked-writer tests for final verification; development catalog_db setup is separate and has not been claimed yet.
+
+2026-12-05 persistence finalized: isolated offline verify passed all 56 tests, zero failures/errors/skips (40 prior foundation, 16 real PostgreSQL/JPA). Snapshot read stayed consistent while publication/variant changes committed between page and aggregate queries; blocked writer failed under the fixture's one-second database lock budget without committing changes. Disposable databases removed. Local catalog_db/restricted role initialization, repeat and --check succeeded; exact env bytes were preserved on repeat. Initial credential probe used trusted loopback; corrected Docker TCP probe rejected wrong passwords and the original credential still worked. Role flags/ownership and inability to read user_db profiles verified; own-schema probe rolled back. No Keycloak/volume/profile changes. Next: REST/security/application bootstrap and gateway, then Docker/source reload and real token flows. Source sync pending.

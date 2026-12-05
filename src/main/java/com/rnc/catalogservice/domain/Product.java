@@ -42,15 +42,19 @@ public record Product(Long id, String name, String description, Long categoryId,
                            Image image, Instant now) {
         Product replacement = new Product(id, name, description, categoryId, variants, image, status,
                 version, createdAt, now);
-        Map<String, Variant> updated = replacement.variants.stream()
+        replacement.requireRetainedVariants(this);
+        return replacement;
+    }
+
+    public void requireRetainedVariants(Product previousProduct) {
+        Map<String, Variant> updated = variants.stream()
                 .collect(Collectors.toMap(Variant::sku, Function.identity()));
-        for (Variant previous : this.variants) {
+        for (Variant previous : previousProduct.variants) {
             Variant next = updated.get(previous.sku());
             if (next == null || !previous.optionIdentity().equals(next.optionIdentity())) {
                 throw new InvalidCatalogException("variants", "Retain existing SKUs and option identities; deactivate obsolete variants");
             }
         }
-        return replacement;
     }
 
     public Product changeStatus(Status next, Instant now) {
